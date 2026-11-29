@@ -8,8 +8,9 @@ shipped build does not have.
 - **App name:** AURIX AI
 - **Microsoft Store:** <https://apps.microsoft.com/detail/9nlm756d1czr?ocid=webpdpshare>
 - **Store product ID:** 9NLM756D1CZR
-- **Version:** **1.0.4.0** is the canonical build for the next Store submission (MG Ads banners
-  included). The published Store build is 1.0.2.0. Windows 10 22H2 or Windows 11, x64.
+- **Version:** **1.0.6.0** is the canonical build for the next Store submission (MG Ads banners
+  included, sign-in fixed and guarded). The published Store build is 1.0.4.0, whose sign-in does
+  not work; 1.0.5.0 was built but superseded before submission. Windows 10 22H2 or Windows 11, x64.
 - **Web app:** <https://aurix-ea09b.web.app>
 - **Developer:** Ahmedbecetti (independent project)
 - **Support:** <ahmedbecetti41@gmail.com>
@@ -118,10 +119,11 @@ be captured on a Windows machine before they can be uploaded to the Store — se
 ## Direct download (unsigned builds)
 
 Microsoft Store is the recommended way to install. Exactly one file may be uploaded to Partner
-Center: **1.0.4.0** — `Ahmedbecetti.AURIXAI_1.0.4.0_x64.msix`, 164,085,025 bytes,
-SHA-256 `c4697223fc668e500911dfe9401ddebc3ea52259531867d89fef0838e99a37b8`, published on
-<https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.4.0>.
-The earlier 1.0.2.0 (published in the Store) and 1.0.3.0 (rejected with error 5001) downloads are
-history only — their package full names are taken, so uploading either one fails.
+Center: **1.0.6.0** — `Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix`, 164,085,179 bytes,
+SHA-256 `6d7b8cb9c92e98030622a33d2618bba82426656986544095ab4fcea4c59baac4`, published on
+<https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.6.0>.
+The earlier downloads are history only — their package full names are taken, so uploading any of
+them fails: 1.0.2.0 and 1.0.4.0 are published in the Store, 1.0.3.0 was rejected with error 5001,
+and 1.0.5.0 predates the sign-in guard.
 (see [`WINDOWS-DOWNLOADS-AR.md`](WINDOWS-DOWNLOADS-AR.md)). Those builds are unsigned and need
 Developer Mode or a trusted certificate; that page is not a substitute for the Store listing.

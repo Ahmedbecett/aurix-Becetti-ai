@@ -1,7 +1,7 @@
 # AURIX — رابط MSIX مباشر بعد رفض الحزمة السابقة
-> ## ✅ الملف الصحيح الوحيد للرفع: `Ahmedbecetti.AURIXAI_1.0.4.0_x64.msix`
+> ## ✅ الملف الصحيح الوحيد للرفع: `Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix`
 >
-> https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.4.0
+> https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.6.0
 >
 > **لا تستخدم 1.0.3.0** (رُفضت بالخطأ 5001) ولا **1.0.2.0** (منشورة في المتجر) — الاسم الكامل لكل منهما
 > محجوز في Partner Center، ورفع أي منهما يفشل. كل ما أسفل هذا التنبيه سجل تاريخي.
@@ -12,38 +12,40 @@
 |---|---|---|
 | 1.0.2.0 | منشور في المتجر | النسخة العامة الحالية |
 | 1.0.3.0 | **رُفض** — Certification Error 5001 | اسم كامل مسجّل في الإرسال الفاشل؛ لا يُعاد استخدامه |
-| 1.0.4.0 | ✅ الحزمة الصحيحة | اسم كامل جديد لم يُرسل قط |
+| 1.0.4.0 | منشورة في المتجر | لا تُرفع مرة أخرى — اسمها الكامل مستهلك |
+| 1.0.5.0 | مبنية لكن ناقصة بوابة الدخول | لا تُرفع |
+| **1.0.6.0** | ✅ الحزمة النهائية | أحدث بناء كامل، لم يُرسل قط |
 
 سبب رفع الإصدار أصلًا: المتجر يرفض حزمتين بالاسم الكامل نفسه `Ahmedbecetti.AURIXAI_1.0.2.0_x64`
 بمحتوى مختلف. التقرير التقني لخطأ 5001: [`STORE-ERROR-5001-AR.md`](STORE-ERROR-5001-AR.md).
 
-## ⬇ التنزيل الحالي — 1.0.4.0
+## ⬇ التنزيل الحالي — 1.0.6.0
 
-**[تنزيل Ahmedbecetti.AURIXAI_1.0.4.0_x64.msix مباشرة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.4.0/Ahmedbecetti.AURIXAI_1.0.4.0_x64.msix)**
+**[تنزيل Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix مباشرة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.6.0/Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix)**
 
 ```text
-File: Ahmedbecetti.AURIXAI_1.0.4.0_x64.msix
+File: Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix
 Exact bytes: 164085025
-SHA-256: c4697223fc668e500911dfe9401ddebc3ea52259531867d89fef0838e99a37b8
+SHA-256: 6d7b8cb9c92e98030622a33d2618bba82426656986544095ab4fcea4c59baac4
 Source commit: 547c288
 
 هذا الملف مجمَّد (frozen): أي إعادة بناء لاحقة لا تستبدله، حتى لا تختلف البصمة عن الملف الذي نزّلته.
-Package full name: Ahmedbecetti.AURIXAI_1.0.4.0_x64
+Package full name: Ahmedbecetti.AURIXAI_1.0.6.0_x64
 ```
 
 تحقّق قبل الرفع (يجب أن يطابق الرقمان تمامًا):
 
 ```powershell
-(Get-Item .\Ahmedbecetti.AURIXAI_1.0.4.0_x64.msix).Length
-Get-FileHash .\Ahmedbecetti.AURIXAI_1.0.4.0_x64.msix -Algorithm SHA256
-python scripts/diagnose-msix.py .\Ahmedbecetti.AURIXAI_1.0.4.0_x64.msix
+(Get-Item .\Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix).Length
+Get-FileHash .\Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix -Algorithm SHA256
+python scripts/diagnose-msix.py .\Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix
 ```
 
 هذا هو الملف نفسه الذي يُرفع إلى Partner Center → Packages. ملف MSIX مباشر، لا أرشيف artifact ولا ZIP.
 نُشر كـGitHub prerelease للاختبار والتقديم، **وليس كتطبيق معتمد بعد**. البايتات والبصمة في صفحة الإصدار:
-[SHA-256](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.4.0/SHA256SUMS.txt) ·
-[تقرير السلامة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.4.0/msix-integrity.json) ·
-[بيان الحزمة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.4.0/AppxManifest.xml)
+[SHA-256](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.6.0/SHA256SUMS.txt) ·
+[تقرير السلامة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.6.0/msix-integrity.json) ·
+[بيان الحزمة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.6.0/AppxManifest.xml)
 
 ### أرشيف — 1.0.2.0 (منشورة في المتجر، لا تُرفع)
 
@@ -128,7 +130,7 @@ SHA-256 block-map checks: passed
 
 > **قاعدة الرفع:** ارفع الملف المذكور أدناه (`1.0.3.0`) واحذف الحزمة المرفوضة `1.0.2.0` من قائمة
 > الرفع في Partner Center إن كانت لا تزال موجودة هناك — لكن لا تحذف النسخة **المنشورة** فعليًا.
-> بعد النجاح يصبح المنشور 1.0.3.0، وأي بناء تالٍ يحتاج `1.0.4.0`.
+> بعد النجاح يصبح المنشور 1.0.6.0، وأي بناء تالٍ يحتاج `1.0.7.0`.
 
 - الهوية والناشر وPFN وSID واسم العرض `AURIX AI` لم تتغيّر.
 - `scripts/store.cjs` صار يرفض أي إصدار مذكور في `publishedFullNames` أو غير أعلى من `liveVersion`،

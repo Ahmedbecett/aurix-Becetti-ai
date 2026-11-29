@@ -1,9 +1,9 @@
 # AURIX AI — تجهيز Microsoft Store (MSIX)
 
-> **الحالة الآن:** 1.0.2.0 منشورة في Microsoft Store · 1.0.3.0 رُفضت (5001) · **1.0.4.0 هي الحزمة الصحيحة للرفع**.
+> **الحالة الآن:** 1.0.4.0 منشورة في Microsoft Store · 1.0.3.0 رُفضت (5001) · **1.0.6.0 هي الحزمة الصحيحة للرفع**.
 
-> **الملف الوحيد المسموح برفعه: `Ahmedbecetti.AURIXAI_1.0.4.0_x64.msix`** من صفحة
-> [`windows-ads-1.0.4.0`](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.4.0).
+> **الملف الوحيد المسموح برفعه: `Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix`** من صفحة
+> [`windows-ads-1.0.6.0`](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.6.0).
 > 1.0.2.0 منشورة في المتجر، و1.0.3.0 رُفضت بالخطأ 5001 — **اسماهما الكاملان محجوزان ولا يُرفعان مرة أخرى**.
 > التفاصيل: [`store/submission/REPAIR-NOTES.md`](store/submission/REPAIR-NOTES.md).
 
