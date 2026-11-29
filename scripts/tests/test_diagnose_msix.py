@@ -35,7 +35,10 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(failures(run()), [])
 
     def test_blocks_a_published_full_name_and_an_equal_version(self):
-        problems = failures(run(version='1.0.2.0'))
+        import json
+        product = json.loads((module.ROOT / 'store' / 'product.json').read_text(encoding='utf-8'))
+        published = product['publishedFullNames'][0].split('_')[1]
+        problems = failures(run(version=published))
         self.assertTrue(any('already published' in p for p in problems))
         self.assertTrue(any('not higher than the published' in p for p in problems))
 
