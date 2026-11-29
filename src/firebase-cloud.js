@@ -1,7 +1,13 @@
 /* Optional Firebase adapter. Loaded only when the owner supplies a PUBLIC Firebase web config.
    No Admin SDK, service-account credentials, or provider secrets belong here. */
 const cfg = window.AURIX_FIREBASE_CONFIG;
-if (cfg && cfg.apiKey && cfg.authDomain && cfg.projectId && cfg.appId) {
+const configured = !!(cfg && cfg.apiKey && cfg.authDomain && cfg.projectId && cfg.appId);
+if (!configured) {
+  // A package that ships without the injected config would otherwise look like an app
+  // that simply has no sign-in button. Say so instead of failing silently.
+  window.dispatchEvent(new CustomEvent('aurix-cloud-error', { detail: 'Account service is not configured in this build.' }));
+}
+if (configured) {
   const version = '10.14.1';
   const base = `https://www.gstatic.com/firebasejs/${version}/`;
   try {

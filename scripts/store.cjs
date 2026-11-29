@@ -137,6 +137,38 @@ function validateAssets(root = path.join(ROOT, 'store/assets')) {
     if (bytes.length < 24 || bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || bytes.readUInt32BE(16) !== w || bytes.readUInt32BE(20) !== h) throw Error(`Invalid PNG dimensions: ${name}, expected ${w}x${h}.`);
   }
 }
+// The renderer is a generated tree: build.py injects the Firebase config into index.html,
+// writes desktop-firebase.json and copies the desktop sign-in page. Packing release/preview
+// as it happens to sit on disk is how 1.0.4.0 shipped with no working sign-in.
+const PREVIEW = path.join(ROOT, 'release', 'preview');
+const PREVIEW_PARTS = {
+  'sign-in page': 'desktop-auth.html',
+  'sign-in script': 'desktop-auth.mjs',
+  'Firebase web config': 'desktop-firebase.json'
+};
+function validatePreview(root = PREVIEW) {
+  const missing = [];
+  for (const [label, file] of Object.entries(PREVIEW_PARTS)) {
+    if (!fs.existsSync(path.join(root, file))) missing.push(`${file} (${label})`);
+  }
+  if (missing.length) {
+    throw Error(`The generated app tree is incomplete: ${missing.join(', ')}. Run "npm run build:web" (python build.py) before building the Store package - it writes the Firebase config and copies the desktop sign-in page.`);
+  }
+  const index = path.join(root, 'index.html');
+  if (!fs.existsSync(index)) throw Error('release/preview/index.html is missing. Run "npm run build:web" first.');
+  const html = fs.readFileSync(index, 'utf8');
+  if (!html.includes('AURIX_FIREBASE_CONFIG')) {
+    throw Error('release/preview/index.html carries no Firebase configuration, so the packaged app would have no sign-in. Run "npm run build:web" (python build.py) before packing.');
+  }
+  const configFile = path.join(root, 'desktop-firebase.json');
+  const config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
+  const bad = ['apiKey', 'authDomain', 'projectId', 'appId'].filter(k => !config[k] || typeof config[k] !== 'string');
+  if (bad.length) throw Error(`desktop-firebase.json is missing ${bad.join(', ')}.`);
+  if (/service_account|private_key/i.test(fs.readFileSync(configFile, 'utf8'))) {
+    throw Error('desktop-firebase.json must hold the public web config only - no service-account credentials.');
+  }
+  return config;
+}
 function validateRuntime(app) {
   const exe = path.join(app, 'AURIX.exe');
   if (!fs.existsSync(exe)) throw Error('Missing Windows AURIX.exe. Build the x64 Electron runtime on Windows first.');
@@ -161,6 +193,7 @@ function stage(identity, version, appDir) {
   const staging = path.join(output, 'staging');
   if (app === output || app.startsWith(output + path.sep)) throw Error('Runtime directory must be outside dist/store.');
   validateAssets();
+  validatePreview();
   validateRuntime(app);
   const content = manifest(identity, version);
   const product = productFor(identity);
@@ -193,6 +226,7 @@ function main(args) {
   const identity = readIdentity(options.identity);
   const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
   manifest(identity, version); validateAssets();
+  if (!options.check) validatePreview();
   const product = productFor(identity);
   if (product && !product.displayNameConfirmed) console.warn('Reserved display name is not yet confirmed. The configured display name is provisional, not a submission approval.');
   if (options.check) {
@@ -203,4 +237,4 @@ function main(args) {
   else { const result = stage(identity, version, options['app-dir']); console.log(`Staged ${result.staging}\nCandidate package: ${result.packagePath}`); }
 }
 if (require.main === module) { try { main(process.argv.slice(2)); } catch (err) { console.error(err.message); process.exitCode = 1; } }
-module.exports = { ASSETS, packageVersion, validateIdentity, readIdentity, manifest, validateAssets, validateRuntime, packageFamilyName, packageSid, validateProduct, validateStoreVersion, preflight, fullName, stage };
+module.exports = { ASSETS, packageVersion, validateIdentity, readIdentity, manifest, validateAssets, validatePreview, validateRuntime, packageFamilyName, packageSid, validateProduct, validateStoreVersion, preflight, fullName, stage };

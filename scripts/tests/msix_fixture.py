@@ -53,7 +53,20 @@ def pe(machine=0x8664):
     return bytes(data)
 
 
-def build(path, version='1.0.3.0', arch='x64', min_version='10.0.17763.0',
+def _fresh_version():
+    # A synthetic fixture must clear the live record in store/product.json, otherwise every
+    # "clean package" assertion would drift each time the published version moves.
+    import json
+    from pathlib import Path
+    product = json.loads((Path(__file__).parents[2] / 'store' / 'product.json').read_text(encoding='utf-8'))
+    parts = [int(n) for n in str(product.get('liveVersion') or '0.0.0').split('.')[:3]]
+    while len(parts) < 3:
+        parts.append(0)
+    # Store versions are four parts with a zero revision: bump the minor and reset the build.
+    return f'{parts[0]}.{parts[1] + 1}.0.0'
+
+
+def build(path, version=None, arch='x64', min_version='10.0.17763.0',
           executable='app\\AURIX.exe', entry_point='Windows.FullTrustApplication',
           logo_size=(150, 150), ship_executable=True):
     files = {}
@@ -62,7 +75,7 @@ def build(path, version='1.0.3.0', arch='x64', min_version='10.0.17763.0',
     for name, size in LOGOS.items():
         files['Assets/' + name] = png(*(logo_size if name == 'Square150x150Logo.png' else size))
     files['AppxManifest.xml'] = MANIFEST.format(
-        version=version, arch=arch, min_version=min_version,
+        version=version or _fresh_version(), arch=arch, min_version=min_version,
         executable=executable, entry_point=entry_point).encode()
     blockmap = ET.Element(BM + 'BlockMap', {'HashMethod': 'http://www.w3.org/2001/04/xmlenc#sha256'})
     for name, data in files.items():

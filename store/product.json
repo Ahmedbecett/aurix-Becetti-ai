@@ -8,12 +8,13 @@
   "displayNameNote": "Owner supplied Partner Center submission for product AURIX AI, with explicit rejection of the unreserved manifest display name AURIX. Use AURIX AI for package and visual-element display names.",
   "publicationStatus": "LIVE_OWNER_REPORTED",
   "storeUrl": "https://apps.microsoft.com/detail/9nlm756d1czr?ocid=webpdpshare",
-  "liveVersion": "1.0.2.0",
-  "publicationNote": "The owner reports that AURIX AI 1.0.2.0 is now live on the Microsoft Store at storeUrl. This repository cannot verify the listing itself; see LISTING-EN.md for the public English copy and screenshots remain an owner-side capture task.",
+  "liveVersion": "1.0.4.0",
+  "publicationNote": "Owner-confirmed 27 Nov 2026: the Store now offers AURIX AI 1.0.4.0 (the package the owner submitted). 1.0.4.0 is therefore published and its full name is spent - a rebuilt 1.0.4.0 has different bytes and Partner Center refuses a second payload under the same name. The owner also reports that sign-in does not work in the published app; the fix ships as 1.0.5.0 built through build.py. This repository cannot read the listing itself.",
   "publishedFullNames": [
-    "Ahmedbecetti.AURIXAI_1.0.2.0_x64"
+    "Ahmedbecetti.AURIXAI_1.0.2.0_x64",
+    "Ahmedbecetti.AURIXAI_1.0.4.0_x64"
   ],
-  "nextVersion": "1.0.4.0",
+  "nextVersion": "1.0.5.0",
   "versionRuleNote": "Partner Center rejects two packages with the same full name but different contents. 1.0.2.0 is published in the Store; 1.0.3.0 failed certification with error 5001 and is therefore never reused either. The first build that has not been submitted is the only one that should be uploaded. scripts/store.cjs refuses any version listed here or not higher than liveVersion.",
   "rejectedFullNames": [
     "Ahmedbecetti.AURIXAI_1.0.3.0_x64"
@@ -30,7 +31,9 @@
   },
   "ownerReportedLatestPublish": {
     "reportedOn": "2026-11-27",
-    "version": "unconfirmed",
-    "note": "The owner reports that the newest update is now published on the Microsoft Store and that it contains the MG Ads integration. The exact package version was not confirmed, and this repository cannot read the Store listing. Confirm the published version in Partner Center -> Overview -> Packages before bumping package.json again: publishedFullNames below must then be updated to that full name, and the next build must use a higher version."
-  }
+    "version": "1.0.4.0",
+    "confirmedByOwner": true,
+    "note": "Owner confirmed 1.0.4.0 is the published Store version, and that sign-in does not work there (see DESKTOP-LOGIN-AUDIT-AR.md)."
+  },
+  "refreshStoreUrl": "https://apps.microsoft.com/detail/9nlm756d1czr?ocid=webpdpshare"
 }

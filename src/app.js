@@ -211,6 +211,7 @@ function bindRoute(){
  if(route==='login'){
   const c=authCopy[lang]||authCopy.en;
   $$('.auth-langs [data-auth-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.authLang;save('lang',lang);render()});
+  if(!window.AurixCloud&&$('#login-status'))$('#login-status').textContent=c.unavailable;
   $('#login-google').onclick=async()=>{
     if(!window.AurixCloud)return;
     const button=$('#login-google'),status=$('#login-status');button.disabled=true;status.textContent=c.connecting;
