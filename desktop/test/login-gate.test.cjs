@@ -72,6 +72,29 @@ test('the Store gate refuses a preview tree without the generated sign-in assets
 test('the real checkout passes the Store preview gate after build.py', () => {
   const config = store.validatePreview();
   for (const key of ['apiKey', 'authDomain', 'projectId', 'appId']) assert.equal(typeof config[key], 'string');
-  assert.match(config.projectId, /^aurix-/);
   assert.doesNotMatch(config.apiKey, /service_account/);
+});
+
+// The owner read these values off the Firebase console on 27 Nov 2026. Pinning them stops a
+// typo or a stray paste from silently pointing the app at another project.
+test('the bundled Firebase config matches the console values for aurix-ea09b', () => {
+  const config = JSON.parse(readFileSync(path.join(root, 'release/preview/desktop-firebase.json'), 'utf8'));
+  assert.equal(config.projectId, 'aurix-ea09b');
+  assert.equal(config.authDomain, 'aurix-ea09b.firebaseapp.com');
+  assert.equal(config.appId, '1:72543340803:web:3d2b925ea38e6b7e6fc136');
+  // A Web client id is required: the browser sign-in path cannot use the Android client.
+  assert.match(config.appId, /:web:/);
+  assert.match(config.apiKey, /^AIza[0-9A-Za-z_-]{35}$/);
+  // The renderer is served from this origin, so it must be the Firebase auth domain's project.
+  assert.match(config.authDomain, new RegExp('^' + config.projectId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\.firebaseapp\\.com$'));
+});
+
+test('Hosting deploys the generated preview for the same project', () => {
+  const rc = JSON.parse(readFileSync(path.join(root, '.firebaserc'), 'utf8'));
+  const hosting = JSON.parse(readFileSync(path.join(root, 'firebase.json'), 'utf8')).hosting;
+  assert.equal(rc.projects.default, 'aurix-ea09b');
+  assert.equal(hosting.public, 'release/preview');
+  // The desktop app's ORIGIN must be the deployed Hosting domain, not a stale one.
+  const policy = readFileSync(path.join(root, 'desktop/policy.cjs'), 'utf8');
+  assert.match(policy, /ORIGIN = 'https:\/\/aurix-ea09b\.web\.app'/);
 });
