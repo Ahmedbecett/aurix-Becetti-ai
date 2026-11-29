@@ -4,7 +4,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { stat } = require('node:fs/promises');
 const { ORIGIN, PARTITION, isAppURL, externalURL, assetPath } = require('./policy.cjs');
-const { startAuth } = require('./auth.cjs');
+const { startAuth, checkBridge } = require('./auth.cjs');
 const ads = require('./ads.cjs');
 let mainWindow, pendingAuth;
 const singleInstance = app.requestSingleInstanceLock();
@@ -84,6 +84,9 @@ async function createWindow() {
     // Reserve before awaiting server startup, so concurrent requests cannot race.
     pendingAuth = { cancel() {} };
     try {
+      // Fail with a clear message instead of opening a browser tab that 404s.
+      const bridge = await checkBridge();
+      if (!bridge.ok) throw Error('Google sign-in is unavailable: the sign-in page is not reachable. ' + bridge.reason);
       pendingAuth = await startAuth(url => shell.openExternal(url));
       return await pendingAuth.result;
     } finally { pendingAuth = null; }
