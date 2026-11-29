@@ -12,14 +12,15 @@
   "scripts": {
     "build:web": "python -X utf8 build.py",
     "desktop": "npm run build:web && electron .",
-    "test": "npm run build:web && node --check src/app.js && node --check src/desktop-auth.mjs && node --check src/support.js && node --check src/ads.js && node --check scripts/store.cjs && node --check desktop/main.cjs && node --check desktop/preload.cjs && node --check desktop/ads.cjs && node test.mjs && node backend/test.mjs && python -X utf8 scripts/tests/test_verify_msix.py && python -X utf8 -m unittest scripts.tests.test_diagnose_msix && node --test desktop/test/auth.test.cjs desktop/test/bridge.test.cjs desktop/test/cloud.test.cjs desktop/test/policy.test.cjs desktop/test/store.test.cjs desktop/test/support.test.cjs desktop/test/ads.test.cjs desktop/test/login-gate.test.cjs",
+    "test": "npm run build:web && node --check src/app.js && node --check src/desktop-auth.mjs && node --check src/support.js && node --check src/ads.js && node --check scripts/store.cjs && node --check desktop/main.cjs && node --check desktop/preload.cjs && node --check desktop/ads.cjs && node test.mjs && node backend/test.mjs && python -X utf8 scripts/tests/test_verify_msix.py && python -X utf8 -m unittest scripts.tests.test_diagnose_msix && node --test desktop/test/auth.test.cjs desktop/test/bridge.test.cjs desktop/test/cloud.test.cjs desktop/test/policy.test.cjs desktop/test/store.test.cjs desktop/test/support.test.cjs desktop/test/ads.test.cjs desktop/test/login-gate.test.cjs desktop/test/bridge-live.test.cjs",
     "store:validate": "node scripts/store.cjs --check",
     "ads:verify": "node --test desktop/test/ads.test.cjs",
     "store:stage": "node scripts/store.cjs",
     "dist:store": "powershell.exe -NoProfile -File scripts/build-store.ps1",
     "dist:win": "npm run test && electron-builder --win --x64",
     "pack:win": "npm run build:web && electron-builder --win --x64 --dir",
-    "deploy:hosting": "npm run build:web && firebase deploy --only hosting"
+    "deploy:hosting": "npm run build:web && firebase deploy --only hosting",
+    "check:bridge": "node scripts/check-bridge.cjs"
   },
   "devDependencies": {
     "electron": "45.5.0",

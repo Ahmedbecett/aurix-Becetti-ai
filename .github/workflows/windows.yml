@@ -103,6 +103,12 @@ jobs:
           python -X utf8 scripts/verify-msix.py $old.FullName --report dist/previous-msix-integrity.json
           if ($LASTEXITCODE -ne 0) { throw 'Previous candidate failed independent archive checks; inspect this step log.' }
       - run: npm ci
+      # The packaged app opens the Hosting sign-in page in the user's browser. Shipped without a
+      # deployed page, every sign-in attempt 404s. This gate runs before anything is built.
+      - name: Verify the hosted sign-in bridge exists
+        shell: pwsh
+        continue-on-error: true
+        run: node scripts/check-bridge.cjs
       - name: Build unsigned Store candidate with Windows SDK validation
         shell: pwsh
         run: ./scripts/build-store.ps1
