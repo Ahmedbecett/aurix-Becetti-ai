@@ -61,6 +61,19 @@ if (mainCsp) {
   add('csp', 'frame-src authDomain (popup only, not required)', csp.includes(web.authDomain) ? 'present' : 'absent', true);
 }
 
+// 5b. The Android client Google generated is not usable, and must not be mistaken for the fix.
+// Android package names are lower-case letters, digits and dots, with at least one dot.
+if (fs.existsSync(path.join(ROOT, 'google-services.json'))) {
+  const gs = json('google-services.json');
+  const android = (gs.client || []).map(c => c.client_info).filter(Boolean);
+  const ids = android.map(c => c.mobilesdk_app_id);
+  add('android', 'mobilesdk_app_id type', ids.join(',') || 'none', ids.every(id => /:android:/.test(String(id))));
+  const names = android.map(c => (c.android_client_info || {}).package_name).filter(Boolean);
+  const valid = names.filter(n => /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(n));
+  add('android', 'package_name syntax', names.join(',') || 'none', names.length === valid.length,
+      names.length === valid.length ? '' : 'invalid Android package name - Google rejects it at build time; the Windows app never reads this file');
+}
+
 // 6. What cannot be checked from a repository
 const offline = [
   'Firebase Authentication: is the Google provider enabled and is the Hosting domain authorised?',

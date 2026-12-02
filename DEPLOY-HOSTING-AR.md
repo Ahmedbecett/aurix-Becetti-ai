@@ -15,7 +15,25 @@ GitHub Actions أرفضها (`403`) لأن صلاحيتي قراءة فقط.
 4. **ينشر** إلى مشروع `aurix-ea09b` بحساب خدمة (بلا توكن تفاعلي).
 5. **يفحص بعد النشر** بـ`scripts/probe-external.cjs` وينشر النتائج كـcommit status.
 
-## خطواتك — مرة واحدة (5 دقائق)
+## 0) إن كنت في Cloud Shell: ابدأ من هنا (خطأان وقعت فيهما)
+
+```bash
+# 1. أنت الآن في ~ ولا يوجد فيها package.json — انتقل إلى المستودع أولًا:
+git clone https://github.com/Ahmedbecett/aurix-Becetti-ai.git
+cd aurix-Becetti-ai
+git checkout arena/ec5ef43a-aurix-becetti-ai
+
+# 2. Firebase CLI يجب أن ينفَّذ داخل مجلد فيه firebase.json (ومن هنا جاء
+#    "Not in a Firebase app directory"):
+npm ci
+npm run build:web
+npx --yes firebase-tools@13 deploy --only hosting --project aurix-ea09b
+npm run probe
+```
+
+`npm run build:web` يعمل الآن **بلا Python** (كان `python: ENOENT` في Cloud Shell سبب فشل الخطوة).
+
+## خطوات النشر من GitHub — مرة واحدة (5 دقائق)
 
 ### 1) أنشئ مفتاح حساب خدمة
 1. [Google Cloud Console](https://console.cloud.google.com/iam-admin/serviceaccounts?project=aurix-ea09b)
@@ -61,3 +79,22 @@ OK   worker-requires-token: HTTP 401
 2. أسفل زر الدخول يجب أن تقرأ: `Build 1.0.7 · project aurix-ea09b · web app · config present`.
 3. سجّل الدخول بحساب Google. إن فشل، أرسل سطر `AURIX sign-in failed: …` من Console.
 4. عندها فقط: Partner Center → Submission 3 → Packages → Replace → Resubmit.
+
+
+---
+
+## 3) الأخطاء الثلاثة في اللقطة وسببها وحلّها
+
+| الخطأ | السبب | الحل |
+|---|---|---|
+| `Could not read package.json: ENOENT … /home/ahmedbecetti41/package.json` | نفّذت الأمر في المجلد الرئيسي لا في المستودع | `cd aurix-Becetti-ai` أولًا |
+| `npm run build:web` فشل سابقًا بـ`python: ENOENT` | Cloud Shell بلا Python | أصبح `build:web` يعمل بـNode فقط |
+| `Not in a Firebase app directory (could not locate firebase.json)` | `firebase deploy` نُفّذ خارج المستودع | نفّذه بعد `cd aurix-Becetti-ai` |
+
+## 4) عن `google-services.json` الذي أرسلته سابقًا
+
+- `mobilesdk_app_id` = `…:android:…` أي عميل **Android**.
+- `package_name` = `Ahmedbecetti.AURIXAI` — **غير صالح** كاسم حزمة Android (يحتاج أحرفًا صغيرة ونقاطًا).
+- تطبيق ويندوز **لا يقرأ هذا الملف** إطلاقًا.
+
+لا علاقة له بتسجيل الدخول في تطبيق ويندوز، ولا يُستخدم في البناء. اتركه كما هو ولا تعتمد عليه.
