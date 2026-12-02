@@ -33,11 +33,11 @@ echo "==> Deploying to Firebase Hosting"
 npx --yes firebase-tools@13 deploy --only hosting --project aurix-ea09b
 
 echo "==> Probing the deployed result"
-node scripts/probe-external.cjs || {
+if node scripts/probe-external.cjs; then
+  echo "==> Done. Deploy complete and all probes passed."
+else
   echo "" >&2
-  echo "The deploy finished but the probe failed. Read the FAIL lines above:" >&2
-  echo "  404 on hosting-signin-page  -> the page was not uploaded (check you are on the right branch)" >&2
-  echo "  API_KEY_INVALID             -> the key is restricted in Google Cloud" >&2
+  echo "Deploy finished, but a probe failed. Each failure is explained above." >&2
+  echo "Do not submit the Store package until every probe passes." >&2
   exit 1
-}
-echo "==> Done. All probes passed."
+fi

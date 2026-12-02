@@ -12,11 +12,15 @@ const web = JSON.parse(read('firebase.web.json'));
 const api = (read('src/app.js').match(/const API='([^']+)'/) || [])[1].replace(/\/$/, '');
 const timeout = 20000;
 
-async function check(url, init) {
+async function check(url, init = {}) {
+  // Follow redirects explicitly: a Hosting rewrite answers 3xx first, and following it by hand
+  // keeps the body available for the assertions below.
+  const opts = { redirect: 'follow', ...init };
   try {
-    const r = await fetch(url, { signal: AbortSignal.timeout(timeout), ...init });
-    const body = await r.text();
-    return { ok: r.ok, status: r.status, body: body.replace(/\s+/g, ' ').slice(0, 300) };
+    const r = await fetch(url, { signal: AbortSignal.timeout(timeout), ...opts });
+    let body = '';
+    try { body = await r.text(); } catch { body = ''; }
+    return { ok: r.ok, status: r.status, body: String(body || '').replace(/\s+/g, ' ').slice(0, 400) };
   } catch (e) {
     return { ok: false, status: 0, body: String((e.cause && e.cause.code) || e.message) };
   }
@@ -73,7 +77,20 @@ if (require.main === module) {
     for (const r of results) console.log(`${r.ok ? 'OK  ' : 'FAIL'} ${r.key}: ${r.detail}`);
     const token = process.env.GITHUB_TOKEN, repo = process.env.GITHUB_REPOSITORY, sha = process.env.GITHUB_SHA;
     if (token && repo && sha) await postStatuses(results, sha, token, repo);
-    process.exitCode = results.every(r => r.ok) ? 0 : 1;
-  });
+    const failed = results.filter(r => !r.ok);
+    if (failed.length) {
+      console.error('');
+      for (const r of failed) {
+        if (r.key === 'hosting-signin-page' && /404/.test(r.detail)) console.error('  The sign-in page is not on Hosting: deploy first (bash deploy.sh).');
+        else if (r.key === 'hosting-signin-page') console.error('  The sign-in page is not the expected file: check what Hosting serves at /desktop-auth.html.');
+        else if (r.key === 'hosting-config' && /404/.test(r.detail)) console.error('  desktop-firebase.json is not deployed: run build:web, then deploy.');
+        else if (r.key === 'identity-toolkit-key') console.error('  The Firebase API key is refused: check its API and referrer restrictions in Google Cloud.');
+        else if (r.key === 'worker-health') console.error('  The Cloudflare Worker is not answering /health.');
+        else if (r.key === 'worker-requires-token') console.error('  The Worker accepted an unauthenticated request: it must reject with 401.');
+      }
+    }
+    // Set the code explicitly: a resolved promise leaves it undefined, which callers read as success.
+    process.exit(failed.length ? 1 : 0);
+  }).catch(err => { console.error('Probe crashed:', err && err.message); process.exit(2); });
 }
 module.exports = { probe };
