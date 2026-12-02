@@ -1,0 +1,62 @@
+name: Deploy Firebase Hosting
+
+# Publishing the site is an owner action: it needs a Firebase credential that this repository
+# must never contain. Add FIREBASE_SERVICE_ACCOUNT (a JSON service-account key for aurix-ea09b)
+# in Settings -> Secrets and variables -> Actions, then run this workflow - or let it run on
+# every push to this branch. It regenerates the site (build.py) so the sign-in page can never be
+# deployed stale, deploys, and probes the result.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'arena/ec5ef43a-aurix-becetti-ai'
+    paths:
+      - 'src/**'
+      - 'build.py'
+      - 'firebase.json'
+      - 'firebase.web.json'
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refuse to deploy without a credential
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "::error::FIREBASE_SERVICE_ACCOUNT is not set. Add it in Settings -> Secrets and variables -> Actions (JSON key for aurix-ea09b with the Firebase Hosting Admin role), then re-run this workflow."
+            exit 1
+          fi
+      - name: Regenerate the site (build.py writes the sign-in page and the Firebase config)
+        run: python -X utf8 build.py
+      - name: Verify the generated tree before deploying
+        run: |
+          test -f release/preview/desktop-auth.html
+          test -f release/preview/desktop-auth.mjs
+          test -f release/preview/desktop-firebase.json
+          grep -q AURIX_FIREBASE_CONFIG release/preview/index.html
+          node -e "const r=require('./release/preview/build-report.json');if(r.projectId!=='aurix-ea09b'||r.appIdType!=='web')process.exit(1);console.log('build report ok',r)"
+      - name: Deploy hosting
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@13 deploy --only hosting --project aurix-ea09b --non-interactive
+      - name: Probe the deployed sign-in chain
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/probe-external.cjs
