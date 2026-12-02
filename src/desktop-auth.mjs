@@ -22,21 +22,58 @@ try {
   await auth.setPersistence(a, auth.inMemoryPersistence);
   const provider = new auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  const describe = err => String((err && (err.code || err.message)) || '').slice(0, 80);
+  const finish = async result => {
+    const credential = auth.GoogleAuthProvider.credentialFromResult(result);
+    if (!credential?.idToken) throw Error('Google did not return a credential');
+    callback.hash = new URLSearchParams({ state, idToken: credential.idToken, ...(credential.accessToken ? { accessToken: credential.accessToken } : {}) }).toString();
+    await auth.signOut(a);
+    status.textContent = 'جارٍ العودة إلى التطبيق…';
+    location.replace(callback.href);
+  };
+  // Popup first, redirect as the fallback: a tester whose browser blocks popups would
+  // otherwise see a dead sign-in button, which is exactly what certification reported.
+  const start = async mode => {
+    button.disabled = true;
+    status.textContent = 'جارٍ الاتصال بـGoogle…';
+    if (mode === 'redirect') {
+      try {
+        await auth.signInWithRedirect(a, provider);
+        return;
+      } catch (err) {
+        status.textContent = `تعذّر بدء الدخول (${describe(err)}). تحقق من الاتصال ثم أعد المحاولة.`;
+        button.disabled = false;
+        button.dataset.allowRedirect = '1';
+        return;
+      }
+    }
+    try {
+      await finish(await auth.signInWithPopup(a, provider));
+    } catch (err) {
+      const code = String((err && err.code) || '');
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        // Ask for a click, which browsers accept as permission to navigate.
+        status.textContent = 'منع المتصفح النافذة المنبثقة. اضغط الزر مرة أخرى للمتابعة بصفحة تحويل.';
+        button.textContent = 'المتابعة عبر صفحة Google';
+        button.disabled = false;
+        button.dataset.allowRedirect = '1';
+        return;
+      }
+      status.textContent = `لم يكتمل تسجيل الدخول (${code || 'unknown'}). تحقق من الاتصال والسماح بالنوافذ المنبثقة، ثم حاول مجددًا.`;
+      console.error('AURIX desktop bridge failed:', describe(err));
+      button.disabled = false;
+    }
+  };
   button.disabled = false;
   status.textContent = 'اضغط للمتابعة. سيتم فتح نافذة Google في متصفحك.';
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    try {
-      const result = await auth.signInWithPopup(a, provider);
-      const credential = auth.GoogleAuthProvider.credentialFromResult(result);
-      if (!credential?.idToken) throw Error('Google did not return a credential');
-      callback.hash = new URLSearchParams({ state, idToken: credential.idToken, ...(credential.accessToken ? { accessToken: credential.accessToken } : {}) }).toString();
-      await auth.signOut(a);
-      status.textContent = 'جارٍ العودة إلى التطبيق…';
-      location.replace(callback.href);
-    } catch {
-      status.textContent = 'لم يكتمل تسجيل الدخول. تحقق من الاتصال والسماح بالنوافذ المنبثقة، ثم حاول مجددًا.';
-      button.disabled = false;
+  button.addEventListener('click', () => start(button.dataset.allowRedirect === '1' ? 'redirect' : 'popup'));
+  // Return from a redirect flow, if one was used.
+  auth.getRedirectResult(a).then(result => {
+    if (result && result.user) return finish(result);
+  }).catch(err => {
+    if (describe(err)) {
+      status.textContent = `لم يكتمل تسجيل الدخول (${describe(err)}). أعد المحاولة.`;
+      console.error('AURIX desktop redirect result failed:', describe(err));
     }
   });
 } catch {
