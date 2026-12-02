@@ -34,6 +34,24 @@ permissions:
   contents: read
 
 jobs:
+  # Answers, on every push, what no repository file can: is the deployed Hosting sign-in page
+  # alive, does the Firebase API key work, and does the Worker require a token?
+  probe-external:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe the deployed services
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/probe-external.cjs
+
   windows:
     runs-on: windows-latest
     timeout-minutes: 25

@@ -20,7 +20,9 @@
     "dist:win": "npm run test && electron-builder --win --x64",
     "pack:win": "npm run build:web && electron-builder --win --x64 --dir",
     "deploy:hosting": "npm run build:web && firebase deploy --only hosting",
-    "check:bridge": "node scripts/check-bridge.cjs"
+    "check:bridge": "node scripts/check-bridge.cjs",
+    "probe": "node scripts/probe-external.cjs",
+    "audit:auth": "node scripts/audit-auth-chain.cjs"
   },
   "devDependencies": {
     "electron": "45.5.0",
