@@ -7,12 +7,13 @@ const source = readFileSync(path.join(__dirname, '../../src/desktop-auth.mjs'), 
 
 async function bridge(callback, state = 'a'.repeat(64)) {
   let handler, replaced, cleared = false;
-  const button = { disabled: true, addEventListener: (_name, fn) => { handler = fn; } };
+  const button = { disabled: true, dataset: {}, textContent: '', addEventListener: (_name, fn) => { handler = fn; } };
   const status = { textContent: '' };
   const location = { search: '?' + new URLSearchParams({ callback, state }), replace: url => { replaced = new URL(url); } };
   const auth = {
     getAuth() {}, setPersistence: async () => {}, inMemoryPersistence: {},
     signInWithPopup: async () => ({}), signOut: async () => {},
+    signInWithRedirect: async () => {}, getRedirectResult: async () => ({}),
     GoogleAuthProvider: class {
       setCustomParameters() {}
       static credentialFromResult() { return { idToken: 'google-id', accessToken: 'google-access' }; }

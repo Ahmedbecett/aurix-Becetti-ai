@@ -78,7 +78,7 @@ function login(){
  const c=authCopy[lang]||authCopy.en,logo=$('.brand .logo')?.getAttribute('src')||'';
  const star='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.8 5.8 1.9-5.8 1.9-1.9 5.8-1.9-5.8-5.8-1.9 5.8-1.9z"/><path d="M19 18l.7 1.3L21 20l-1.3.7L19 22l-.7-1.3L17 20l1.3-.7z"/></svg>';
  const shield='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 3.5v5.5c0 5.2-3.4 8.3-8 10-4.6-1.7-8-4.8-8-10V6z"/><path d="M9.5 11.5l1.8 1.8 3.5-3.5"/></svg>';
- return `<section class="auth-screen"><div class="auth-panel"><div class="auth-head"><div class="auth-brand"><img src="${safe(logo)}" alt="AURIX skull symbol"/><span>AURIX</span></div><div class="auth-langs" aria-label="Language">${['en','fr','ar'].map(l=>`<button type="button" data-auth-lang="${l}" class="${lang===l?'active':''}" aria-pressed="${lang===l}">${l.toUpperCase()}</button>`).join('')}</div></div><div class="auth-intro"><h1>${safe(c.welcome)} <em>AURIX</em></h1><p>${safe(c.intro)}</p><div class="auth-facts"><div class="auth-fact">${star}<div><b>${safe(c.caution)}</b><p>${safe(c.cautionText)}</p></div></div><div class="auth-fact">${shield}<div><b>${safe(c.privacy)}</b><p>${safe(c.privacyText)} <a href="#privacy">${safe(c.choices)}</a>.</p></div></div></div></div><div class="auth-actions"><div class="auth-consent">${safe(c.consent)} <a href="#terms">${safe(c.terms)}</a> ${safe(c.and)} <a href="#privacy">${safe(c.policy)}</a>.</div><button class="auth-google" type="button" id="login-google" ${window.AurixCloud?'':'disabled'}><span class="auth-google-mark" aria-hidden="true">G</span><span>${safe(window.AurixCloud?c.google:c.connecting)}</span></button><p class="auth-status" id="login-status" role="alert" aria-live="polite"></p><p class="auth-hint">${safe(c.accountHint)}</p><nav class="auth-public-links" aria-label="Public AURIX guides"><b>Explore AURIX before signing in</b><p>Read practical guides and our site information without an account. Google sign-in is required only for interactive tools.</p><a href="/pages/image-guide.html">Image prompt guide</a><a href="/pages/code-guide.html">Code review guide</a><a href="/pages/writer-guide.html">AI writing guide</a><a href="/pages/about.html">About AURIX</a><a href="/pages/contact.html">Contact</a></nav></div></div></section>`;
+ return `<section class="auth-screen"><div class="auth-panel"><div class="auth-head"><div class="auth-brand"><img src="${safe(logo)}" alt="AURIX skull symbol"/><span>AURIX</span></div><div class="auth-langs" aria-label="Language">${['en','fr','ar'].map(l=>`<button type="button" data-auth-lang="${l}" class="${lang===l?'active':''}" aria-pressed="${lang===l}">${l.toUpperCase()}</button>`).join('')}</div></div><div class="auth-intro"><h1>${safe(c.welcome)} <em>AURIX</em></h1><p>${safe(c.intro)}</p><div class="auth-facts"><div class="auth-fact">${star}<div><b>${safe(c.caution)}</b><p>${safe(c.cautionText)}</p></div></div><div class="auth-fact">${shield}<div><b>${safe(c.privacy)}</b><p>${safe(c.privacyText)} <a href="#privacy">${safe(c.choices)}</a>.</p></div></div></div></div><div class="auth-actions"><div class="auth-consent">${safe(c.consent)} <a href="#terms">${safe(c.terms)}</a> ${safe(c.and)} <a href="#privacy">${safe(c.policy)}</a>.</div><button class="auth-google" type="button" id="login-google" ${window.AurixCloud?'':'disabled'}><span class="auth-google-mark" aria-hidden="true">G</span><span>${safe(window.AurixCloud?c.google:c.connecting)}</span></button><p class="auth-status" id="login-status" role="alert" aria-live="polite"></p><p class="auth-hint">${safe(c.accountHint)}</p><p class="auth-build" id="login-build" aria-live="polite"></p><nav class="auth-public-links" aria-label="Public AURIX guides"><b>Explore AURIX before signing in</b><p>Read practical guides and our site information without an account. Google sign-in is required only for interactive tools.</p><a href="/pages/image-guide.html">Image prompt guide</a><a href="/pages/code-guide.html">Code review guide</a><a href="/pages/writer-guide.html">AI writing guide</a><a href="/pages/about.html">About AURIX</a><a href="/pages/contact.html">Contact</a></nav></div></div></section>`;
 }
 function dashIcon(r){return $('[data-route="'+r+'"] .nav-icon')?.outerHTML||'✦'}
 function dashCopy(){return ({
@@ -212,15 +212,30 @@ function bindRoute(){
   const c=authCopy[lang]||authCopy.en;
   $$('.auth-langs [data-auth-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.authLang;save('lang',lang);render()});
   if(!window.AurixCloud&&$('#login-status'))$('#login-status').textContent=c.unavailable;
+  // A tester who cannot sign in needs to know whether this package even carries a Firebase
+  // config. The report is public build metadata (project id, auth domain, app id type).
+  const report=$('#login-build');
+  if(report){
+    const r=window.AURIX_BUILD_REPORT||null;
+    report.textContent=r?`Build ${r.version} · project ${r.projectId||'—'} · ${r.appIdType||'no'} app · config ${r.firebaseConfigured?'present':'MISSING'}`:'Build report unavailable';
+  }
   $('#login-google').onclick=async()=>{
     if(!window.AurixCloud)return;
     const button=$('#login-google'),status=$('#login-status');button.disabled=true;status.textContent=c.connecting;
-    try{await window.AurixCloud.signIn();location.hash='#home'}
+    try{
+      // In the packaged app the bridge hands back a Google credential. Signing in with it must
+      // not depend on a popup or a cookie, or the result differs on a clean test machine.
+      await window.AurixCloud.signIn();location.hash='#home'
+    }
     catch(e){
-      if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')status.textContent=c.cancel;
-      else if(e.code==='auth/popup-blocked')status.textContent=c.blocked;
-      else if(e.code==='auth/unauthorized-domain')status.textContent='This domain is not authorized for Google sign-in. Contact AURIX support.';
-      else status.textContent=`${c.unavailable} ${String(e.code||'').slice(0,60)}`;
+      const code=String(e&&e.code||'');
+      if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')status.textContent=c.cancel;
+      else if(code==='auth/popup-blocked')status.textContent=c.blocked;
+      else if(code==='auth/unauthorized-domain')status.textContent='This domain is not authorized for Google sign-in. Contact AURIX support.';
+      else status.textContent=code?`${c.unavailable} (${code.slice(0,60)})`:c.unavailable;
+      // A reviewer must be able to tell us what happened, so the failure is copied to the
+      // console as well as the screen.
+      console.error('AURIX sign-in failed:',code||'(no code)',e&&e.message||'');
       button.disabled=false;
     }
   };

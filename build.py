@@ -27,6 +27,8 @@ support_js=(src/'support.js').read_text()
 # packaged Windows app, where the preload bridge exposes window.AurixDesktop.ads.
 ads_js=(src/'ads.js').read_text()
 cloud_js=(src/'firebase-cloud.js').read_text()
+# A public, non-secret build report. The packaged app shows it on the sign-in screen so a tester
+# can tell instantly whether this package carries a Firebase config at all.
 config_file=root/'firebase.web.json'
 config=json.loads(config_file.read_text()) if config_file.exists() else None
 if config:
@@ -40,6 +42,17 @@ if config:
 else:
     (out/'preview'/'desktop-firebase.json').unlink(missing_ok=True)
     cloud_html=cloud_xml=''
+# Always publish the report, configured or not: "no config" is itself the finding.
+build_report = {
+    'version': json.loads((root/'package.json').read_text())['version'],
+    'firebaseConfigured': bool(config),
+    'projectId': (config or {}).get('projectId'),
+    'authDomain': (config or {}).get('authDomain'),
+    'appId': (config or {}).get('appId'),
+    'appIdType': 'web' if ':web:' in str((config or {}).get('appId')) else ('android' if ':android:' in str((config or {}).get('appId')) else None),
+}
+(out/'preview'/'build-report.json').write_text(json.dumps(build_report, indent=2), encoding='utf-8')
+print('build report:', build_report)
 
 app=(src/'app.html').read_text()
 icon='data:image/webp;base64,'+b64encode((src/'brand-icon.webp').read_bytes()).decode()
@@ -58,7 +71,7 @@ def xml_escape_content(text):
 preview_app=app
 for name in ('about','contact','privacy','terms'):
     preview_app=preview_app.replace(f'href="#{name}"',f'href="/pages/{name}.html"')
-preview='''<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="aurix-release" content="dashboard-real-20261024"/><meta name="description" content="AURIX is an independent creative workspace for AI images, writing, code and text-based PDF questions. Read public guides or sign in with Google for interactive tools."/><link rel="canonical" href="https://aurix-ea09b.web.app/"/><meta name="robots" content="index,follow"/><meta name="theme-color" content="#0b1020"/><title>AURIX — Imagine. Create. Build.</title><style>'''+css+'''</style></head><body>'''+preview_app+'<script>'+js+'</script><script>'+support_js+'</script><script>'+ads_js+'</script>'+cloud_html+'<script type="module" src="/pdf-init.mjs"></script></body></html>'
+preview='''<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="aurix-release" content="dashboard-real-20261024"/><meta name="description" content="AURIX is an independent creative workspace for AI images, writing, code and text-based PDF questions. Read public guides or sign in with Google for interactive tools."/><link rel="canonical" href="https://aurix-ea09b.web.app/"/><meta name="robots" content="index,follow"/><meta name="theme-color" content="#0b1020"/><title>AURIX — Imagine. Create. Build.</title><style>'''+css+'''</style></head><body>'''+preview_app+'<script>window.AURIX_BUILD_REPORT='+json.dumps(build_report,separators=(',',':'))+'</script><script>'+js+'</script><script>'+support_js+'</script><script>'+ads_js+'</script>'+cloud_html+'<script type="module" src="/pdf-init.mjs"></script></body></html>'
 (out/'preview'/'index.html').write_text(preview)
 # Blogger requires one b:skin and at least one b:section. The widget displays
 # original indexable pages/posts. Interactive app is shown on homepage only.

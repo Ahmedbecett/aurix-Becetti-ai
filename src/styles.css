@@ -272,6 +272,7 @@ body.auth-mode .skip-link{background:#17151a;color:#fff}
 .auth-status{color:#ae2d36;font-size:13px;line-height:1.5;min-height:20px;margin:10px 0 2px;text-align:center}
 .auth-hint{text-align:center;font-size:12px;color:#756e79;margin-top:18px;line-height:1.45}
 .auth-hint span{display:block}
+.auth-build{text-align:center;font-size:11px;color:#5f5966;margin:6px 0 0;letter-spacing:.2px;word-break:break-word}
 @media(max-width:560px){
   .auth-screen{padding:22px 24px max(22px,env(safe-area-inset-bottom));align-items:stretch}
   .auth-panel{min-height:calc(100svh - 44px)}
