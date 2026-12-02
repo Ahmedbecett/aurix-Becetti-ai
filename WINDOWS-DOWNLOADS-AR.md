@@ -1,7 +1,7 @@
 # AURIX — رابط MSIX مباشر بعد رفض الحزمة السابقة
-> ## ✅ الملف الصحيح الوحيد للرفع: `Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix`
+> ## ✅ الملف الصحيح الوحيد للرفع: `Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix`
 >
-> https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.6.0
+> https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.7.0
 >
 > **لا تستخدم 1.0.3.0** (رُفضت بالخطأ 5001) ولا **1.0.2.0** (منشورة في المتجر) — الاسم الكامل لكل منهما
 > محجوز في Partner Center، ورفع أي منهما يفشل. كل ما أسفل هذا التنبيه سجل تاريخي.
@@ -21,12 +21,12 @@
 
 ## ⬇ التنزيل الحالي — 1.0.6.0
 
-**[تنزيل Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix مباشرة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.6.0/Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix)**
+**[تنزيل Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix مباشرة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.7.0/Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix)**
 
 ```text
-File: Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix
+File: Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix
 Exact bytes: 164085025
-SHA-256: 6d7b8cb9c92e98030622a33d2618bba82426656986544095ab4fcea4c59baac4
+SHA-256: b77f5582e43c3b0f85431bcb63c4c8098bd91812c11d32b174b4f785fbf31531
 Source commit: 547c288
 
 هذا الملف مجمَّد (frozen): أي إعادة بناء لاحقة لا تستبدله، حتى لا تختلف البصمة عن الملف الذي نزّلته.
@@ -36,16 +36,16 @@ Package full name: Ahmedbecetti.AURIXAI_1.0.6.0_x64
 تحقّق قبل الرفع (يجب أن يطابق الرقمان تمامًا):
 
 ```powershell
-(Get-Item .\Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix).Length
-Get-FileHash .\Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix -Algorithm SHA256
-python scripts/diagnose-msix.py .\Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix
+(Get-Item .\Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix).Length
+Get-FileHash .\Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix -Algorithm SHA256
+python scripts/diagnose-msix.py .\Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix
 ```
 
 هذا هو الملف نفسه الذي يُرفع إلى Partner Center → Packages. ملف MSIX مباشر، لا أرشيف artifact ولا ZIP.
 نُشر كـGitHub prerelease للاختبار والتقديم، **وليس كتطبيق معتمد بعد**. البايتات والبصمة في صفحة الإصدار:
-[SHA-256](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.6.0/SHA256SUMS.txt) ·
-[تقرير السلامة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.6.0/msix-integrity.json) ·
-[بيان الحزمة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.6.0/AppxManifest.xml)
+[SHA-256](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.7.0/SHA256SUMS.txt) ·
+[تقرير السلامة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.7.0/msix-integrity.json) ·
+[بيان الحزمة](https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.7.0/AppxManifest.xml)
 
 ### أرشيف — 1.0.2.0 (منشورة في المتجر، لا تُرفع)
 

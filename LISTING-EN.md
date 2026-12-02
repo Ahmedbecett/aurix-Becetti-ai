@@ -8,7 +8,7 @@ shipped build does not have.
 - **App name:** AURIX AI
 - **Microsoft Store:** <https://apps.microsoft.com/detail/9nlm756d1czr?ocid=webpdpshare>
 - **Store product ID:** 9NLM756D1CZR
-- **Version:** **1.0.6.0** is the canonical build for the next Store submission (MG Ads banners
+- **Version:** **1.0.7.0** is the canonical build for the next Store submission (MG Ads banners
   included, sign-in fixed and guarded). The published Store build is 1.0.4.0, whose sign-in does
   not work; 1.0.5.0 was built but superseded before submission. Windows 10 22H2 or Windows 11, x64.
 - **Web app:** <https://aurix-ea09b.web.app>
@@ -119,11 +119,11 @@ be captured on a Windows machine before they can be uploaded to the Store — se
 ## Direct download (unsigned builds)
 
 Microsoft Store is the recommended way to install. Exactly one file may be uploaded to Partner
-Center: **1.0.6.0** — `Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix`, 164,085,179 bytes,
-SHA-256 `6d7b8cb9c92e98030622a33d2618bba82426656986544095ab4fcea4c59baac4`, published on
-<https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.6.0>.
+Center: **1.0.6.0** — `Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix`, 164,086,928 bytes,
+SHA-256 `b77f5582e43c3b0f85431bcb63c4c8098bd91812c11d32b174b4f785fbf31531`, published on
+<https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.7.0>.
 The earlier downloads are history only — their package full names are taken, so uploading any of
 them fails: 1.0.2.0 and 1.0.4.0 are published in the Store, 1.0.3.0 was rejected with error 5001,
-and 1.0.5.0 predates the sign-in guard.
+1.0.5.0 predates the sign-in guard, and 1.0.6.0 failed certification on sign-in (10.1.2.10).
 (see [`WINDOWS-DOWNLOADS-AR.md`](WINDOWS-DOWNLOADS-AR.md)). Those builds are unsigned and need
 Developer Mode or a trusted certificate; that page is not a substitute for the Store listing.

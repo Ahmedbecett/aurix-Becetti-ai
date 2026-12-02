@@ -21,14 +21,14 @@
     "Ahmedbecetti.AURIXAI_1.0.6.0_x64"
   ],
   "canonicalPackage": {
-    "fullName": "Ahmedbecetti.AURIXAI_1.0.6.0_x64",
-    "file": "Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix",
-    "bytes": 164085179,
-    "sha256": "6d7b8cb9c92e98030622a33d2618bba82426656986544095ab4fcea4c59baac4",
-    "release": "https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.6.0",
-    "sourceCommit": "bef0733cea195647a2184599eb5ddbe1cbae4730",
+    "fullName": "Ahmedbecetti.AURIXAI_1.0.7.0_x64",
+    "file": "Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix",
+    "bytes": 164086928,
+    "sha256": "b77f5582e43c3b0f85431bcb63c4c8098bd91812c11d32b174b4f785fbf31531",
+    "release": "https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.7.0",
+    "sourceCommit": "cfdf515eb8e0d84894ac18c128243d570a792bf5",
     "frozen": true,
-    "note": "Build 141426892667 on windows-latest: Windows SDK makeappx pack validation, round-trip unpack, verify-msix.py integrity checks and the hosted sign-in bridge step all passed. Upload exactly this file. It is unsigned by design - Partner Center re-signs packaged Windows apps."
+    "note": "Built by run 46836708024 after the 10.1.2.10 certification failure. Adds the redirect fallback, error codes on screen and in the console, and the visible build report. Upload exactly this file."
   },
   "ownerReportedLatestPublish": {
     "reportedOn": "2026-11-27",
@@ -38,14 +38,14 @@
   },
   "refreshStoreUrl": "https://apps.microsoft.com/detail/9nlm756d1czr?ocid=webpdpshare",
   "previousCanonicalPackage": {
-    "fullName": "Ahmedbecetti.AURIXAI_1.0.4.0_x64",
-    "file": "Ahmedbecetti.AURIXAI_1.0.4.0_x64.msix",
-    "bytes": 164085025,
-    "sha256": "c4697223fc668e500911dfe9401ddebc3ea52259531867d89fef0838e99a37b8",
-    "release": "https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.4.0",
-    "sourceCommit": "547c288",
+    "fullName": "Ahmedbecetti.AURIXAI_1.0.6.0_x64",
+    "file": "Ahmedbecetti.AURIXAI_1.0.6.0_x64.msix",
+    "bytes": 164085179,
+    "sha256": "6d7b8cb9c92e98030622a33d2618bba82426656986544095ab4fcea4c59baac4",
+    "release": "https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/tag/windows-ads-1.0.6.0",
+    "sourceCommit": "bef0733cea195647a2184599eb5ddbe1cbae4730",
     "frozen": true,
-    "note": "Upload exactly this file to Partner Center. The release is immutable; a later rebuild of the same version is never uploaded, because replacing the file would break this hash."
+    "note": "Build 141426892667 on windows-latest: Windows SDK makeappx pack validation, round-trip unpack, verify-msix.py integrity checks and the hosted sign-in bridge step all passed. Upload exactly this file. It is unsigned by design - Partner Center re-signs packaged Windows apps."
   },
   "certificationHistory": [
     {

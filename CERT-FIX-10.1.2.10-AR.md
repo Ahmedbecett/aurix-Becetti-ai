@@ -64,3 +64,19 @@ in the console, so any remaining issue can be reported precisely.
 ## 6. رقم الإصدار
 
 `1.0.6.0` مرفوضة (مسجّلة) · الحزمة الجديدة **`1.0.7.0`** · بعد قبولها يصبح التالي `1.0.8.0`.
+
+---
+
+## 7. الحزمة النهائية 1.0.7.0
+
+| | |
+|---|---|
+| الملف | **`Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix`** |
+| الرابط | https://github.com/Ahmedbecett/aurix-Becetti-ai/releases/download/windows-ads-1.0.7.0/Ahmedbecetti.AURIXAI_1.0.7.0_x64.msix |
+| الحجم | **164,086,928** بايت |
+| SHA-256 | `b77f5582e43c3b0f85431bcb63c4c8098bd91812c11d32b174b4f785fbf31531` |
+| المصدر | `cfdf515` · البناء `46836708024` — نجح بالكامل |
+| الاسم الكامل | `Ahmedbecetti.AURIXAI_1.0.7.0_x64` |
+
+ارفع هذا الملف في **Packages → Replace** ضمن **Submission 3** ثم **Resubmit for certification**،
+وأضف في Notes for certification الملاحظة الإنجليزية في القسم 5.
