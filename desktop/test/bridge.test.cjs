@@ -51,7 +51,10 @@ test('browser bridge clears original link and returns credentials in fragment, n
 });
 test('standard web build retains dashboard and bundled PDF files', () => {
   const preview = readFileSync(path.join(__dirname, '../../release/preview/index.html'), 'utf8');
-  const app = readFileSync(path.join(__dirname, '../../src/app.js'), 'utf8');
+  // build.py inlines src/workspace.js at the /*__WORKSPACE__*/ marker, so compare against that combined source.
+  const appSource = readFileSync(path.join(__dirname, '../../src/app.js'), 'utf8');
+  const workspace = readFileSync(path.join(__dirname, '../../src/workspace.js'), 'utf8');
+  const app = appSource.replace('/*__WORKSPACE__*/', workspace);
   assert.ok(preview.includes('<script>' + app + '</script>'));
   assert.match(app, /function bindDashboard/);
   assert.match(preview, /workspace-search/);

@@ -21,7 +21,10 @@ for asset in ('desktop-auth.html', 'desktop-auth.mjs'):
 # Public Google Search Console HTML-file verification. Keep it on Hosting across rebuilds.
 shutil.copyfile(src/'verification'/'google16fac1570d0d10bd.html',out/'preview'/'google16fac1570d0d10bd.html')
 css=(src/'styles.css').read_text()
-js=(src/'app.js').read_text()
+# Workspace (chat, agent, attachments, Gmail/Drive) is part of the same classic script.
+app_js=(src/'app.js').read_text()
+assert app_js.count('/*__WORKSPACE__*/')==1
+js=app_js.replace('/*__WORKSPACE__*/',(src/'workspace.js').read_text())
 support_js=(src/'support.js').read_text()
 # MG Ads banners. The module is inert in a browser and only renders inside the
 # packaged Windows app, where the preload bridge exposes window.AurixDesktop.ads.

@@ -272,6 +272,7 @@ body.auth-mode .skip-link{background:#17151a;color:#fff}
 .auth-status{color:#ae2d36;font-size:13px;line-height:1.5;min-height:20px;margin:10px 0 2px;text-align:center}
 .auth-hint{text-align:center;font-size:12px;color:#756e79;margin-top:18px;line-height:1.45}
 .auth-hint span{display:block}
+.auth-build{text-align:center;font-size:11px;color:#5f5966;margin:6px 0 0;letter-spacing:.2px;word-break:break-word}
 @media(max-width:560px){
   .auth-screen{padding:22px 24px max(22px,env(safe-area-inset-bottom));align-items:stretch}
   .auth-panel{min-height:calc(100svh - 44px)}
@@ -453,6 +454,63 @@ body:not(.auth-mode){background:radial-gradient(900px 600px at 80% -10%,rgba(31,
 .content-report{margin:auto;width:min(600px,calc(100vw - 32px));max-height:90vh;overflow:auto;padding:24px;border:1px solid var(--line2);border-radius:16px;background:var(--surface);color:var(--text)}
 .content-report::backdrop{background:rgba(0,0,0,.75)}
 .content-report h2{font-size:22px}.content-report p{font-size:14px;line-height:1.7;color:var(--muted);margin:14px 0}.content-report label{display:block;margin:14px 0 8px}.content-report textarea{width:100%;min-height:130px;margin-bottom:12px}.content-report .btn{margin:6px 4px 0 0}
+
+/* ============================================================
+   Workspace (Arena-style): conversations, one composer with every tool
+   ============================================================ */
+.ws{display:grid;grid-template-columns:232px minmax(0,1fr);gap:14px;align-items:stretch;min-height:calc(100svh - 120px)}
+.ws .sr-only{position:absolute!important}
+.ws-threads{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;max-height:calc(100svh - 120px);overflow:auto}
+.ws-list{display:flex;flex-direction:column;gap:6px}
+.ws-thread{display:flex;align-items:stretch;gap:4px;border-radius:var(--radius-sm)}
+.ws-thread:hover{background:var(--surface2)}
+.ws-thread-open{flex:1;min-width:0;text-align:start;background:transparent;border:0;color:var(--text);padding:8px 8px;border-radius:var(--radius-sm);display:flex;flex-direction:column;gap:2px;font-size:13.5px;font-weight:600}
+.ws-thread-open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-thread-open small{color:var(--muted2);font-size:11px;font-weight:500}
+.ws-thread-del{background:transparent;border:0;color:var(--muted2);padding:0 8px;border-radius:var(--radius-sm)}
+.ws-thread-del:hover{color:var(--err)}
+.ws-main{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-width:0;min-height:calc(100svh - 120px);box-shadow:var(--shadow);overflow:hidden}
+.ws-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ws-model{display:flex;align-items:center;gap:10px}
+.ws-model b{font-size:16px;color:var(--text)}
+.ws-model .badge{font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:20px;padding:2px 9px}
+.ws-links .badge{font-size:11px;border-radius:20px;padding:3px 10px;background:rgba(52,211,153,.12);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
+.ws-messages{flex:1;min-height:340px;max-height:none;padding:18px 16px}
+.ws-messages .chat-line{max-width:min(94%,680px)}
+.ws-messages .chat-line.tool{align-self:flex-start;background:transparent;border-style:dashed;padding:9px 14px;font-size:13px}
+.ws-messages .chat-line.tool b{margin-bottom:2px}
+.ws-messages .chat-line.tool p{font-size:13px;color:var(--muted);white-space:normal}
+.ws-img{width:min(100%,460px);aspect-ratio:1/1;object-fit:cover;border-radius:12px;margin-top:10px;background:var(--bg2);border:1px solid var(--line)}
+.ws-att{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ws-att span{font-size:11.5px;color:var(--muted);background:var(--bg2);border:1px solid var(--line2);border-radius:20px;padding:2px 9px}
+.ws-suggest{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.ws-state{padding:0 16px}
+.ws-state:empty{display:none}
+.ws-tray{padding:6px 16px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ws-file{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--line2);border-radius:20px;padding:4px 6px 4px 10px;font-size:12.5px;color:var(--text);max-width:100%}
+.ws-file small{color:var(--muted2);font-size:11px}
+.ws-file button{background:transparent;border:0;color:var(--muted);padding:0 4px}
+.ws-file button:hover{color:var(--err)}
+.ws-composer{border-top:1px solid var(--line);padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface2)}
+.ws-input{width:100%;resize:vertical;min-height:58px;max-height:260px;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--radius-sm);color:var(--text);padding:12px 14px;line-height:1.55}
+.ws-input:focus{outline:2px solid var(--orange);outline-offset:1px;border-color:transparent}
+.ws-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ws-chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ws-chip:hover{border-color:var(--violet);color:var(--text)}
+.ws-chip.on,.ws-chip[aria-pressed="true"]{background:linear-gradient(90deg,rgba(255,122,26,.18),rgba(139,92,246,.22));border-color:var(--violet);color:var(--text)}
+.ws-chip:disabled{opacity:.5;cursor:not-allowed}
+.ws-spacer{flex:1}
+.ws-mode-hint{margin-top:0}
+.ws .chat-empty{margin:auto;padding:24px 8px}
+@media(max-width:900px){
+  .ws{grid-template-columns:1fr}
+  .ws-threads{max-height:none;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap}
+  .ws-list{flex-direction:row;overflow-x:auto}
+  .ws-thread{flex:0 0 auto;max-width:220px}
+  .ws-main{min-height:70svh}
+}
+@media(max-width:560px){.ws-messages{min-height:260px;padding:12px 10px}.ws-composer{padding:10px}.ws-spacer{display:none}.ws-chip{font-size:12px;padding:6px 10px}}
+.ws-messages .chat-line p{white-space:pre-wrap;word-break:break-word}
 
 .blogger-content{max-width:850px;margin:36px auto;padding:0 20px 70px}.blogger-content .post-outer{background:var(--surface);border:1px solid var(--line);padding:26px;border-radius:var(--radius)}.blogger-content .post-body{color:var(--muted);line-height:1.75}.blogger-content .post-body h2{color:var(--text);margin:20px 0 8px}.blogger-content .post-title{font-size:28px}.blogger-content .post-header,.blogger-content .post-footer{color:var(--muted2)}.blogger-back{display:inline-flex;margin-bottom:16px}</style></head><body><main class="blogger-content"><nav aria-label="AURIX public pages" class="public-page-nav"><a href="/">AURIX Studio</a> | <a href="/pages/image-guide.html">Images</a> | <a href="/pages/code-guide.html">Code</a> | <a href="/pages/writer-guide.html">Writing</a> | <a href="/pages/about.html">About</a> | <a href="/pages/contact.html">Contact</a> | <a href="/pages/privacy.html">Privacy</a> | <a href="/pages/terms.html">Terms</a></nav><article class="card aurix-page"><h1>Terms of Service</h1><div class="content"><p><strong>Last updated: October 24, 2026.</strong> AURIX is provided as available. There is no guarantee of uptime, free access or a specific usage quota. Third-party provider terms also apply.</p><h2>Use responsibly</h2><p>Do not submit confidential data, secrets, illegal content or unauthorized third-party material. Do not abuse or bypass provider limits.</p><h2>Review outputs</h2><p>Generated content may be inaccurate, insecure or unsuitable. Test generated code before deployment. AURIX does not guarantee originality, ownership or commercial-use rights of outputs. You are responsible for checking provider and model licenses for your use case.</p><h2>Local project data</h2><p>Local projects and new image bytes are stored in this browser and may be lost when it is cleared. Export important work regularly. Video is unavailable. Google sign-in is required for the interactive studio.</p><p>See our <a href="/pages/privacy.html">Privacy Policy</a>.</p>
 </div></article><footer class="public-page-footer">© 2026 AURIX · Interactive AI tools require Google sign-in. Video generation is not available. <a href="/pages/contact.html">Contact</a></footer></main></body></html>

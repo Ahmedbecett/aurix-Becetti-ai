@@ -1,5 +1,6 @@
 /* AURIX — real-provider client with Google sign-in gate. No embedded API secrets. */
 (function(){'use strict';
+/*__WORKSPACE__*/
 const API='https://aurix-api-ea09b.ahmedbecetti41.workers.dev';
 const LS='aurix_v1_';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -16,7 +17,7 @@ const localCopy={
 function translateView(){if(lang==='en')return;const dict=localCopy[lang],w=document.createTreeWalker($('#view'),NodeFilter.SHOW_TEXT);while(w.nextNode()){let n=w.currentNode,k=n.nodeValue.trim();if(dict[k])n.nodeValue=n.nodeValue.replace(k,dict[k])}}
 let lang=localStorage.getItem(LS+'lang')||'en', route='home', busy=false, activeJob=null;
 let activeUserId=null,items=[],folders=['Unsorted'],cloudItems=[],chatMessages=[],chatPdf=null;
-const key=(k)=>LS+(['items','folders','chat'].includes(k)?'user_'+(activeUserId||'locked')+'_':'')+k;
+const key=(k)=>LS+(['items','folders','chat','threads'].includes(k)?'user_'+(activeUserId||'locked')+'_':'')+k;
 const PHOTO='aurix-image:';
 let photoDbPromise=null;
 const photoUrls=new Map();
@@ -106,10 +107,9 @@ function bindDashboard(){
  const status=$('#worker-status'),led=$('#worker-led');if(status&&led){fetch(API+'/health',{method:'GET',cache:'no-store'}).then(r=>{if(!status.isConnected)return;status.textContent=r.ok?dashCopy().ready:dashCopy().unavailable;led.classList.toggle('good',r.ok)}).catch(()=>{if(status.isConnected)status.textContent=dashCopy().unavailable})}
 }
 
-function chatMessageMarkup(){return chatMessages.length?chatMessages.filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.text==='string').map(m=>`<div class="chat-line ${m.role==='user'?'user':'assistant'}"><b>${m.role==='user'?'You':'AURIX'}</b><p>${safe(m.text)}</p></div>`).join(''):'<div class="chat-empty"><b>Ask AURIX anything</b><p>Chat about ideas, writing or code. Attach a text-based PDF for document questions. Answers are generated only when the free chat model is configured; no invented replies.</p></div>'}
-function chat(){return `${head(t('chat'),'Google sign-in required · your messages stay on this device unless sent to the AI provider for an answer.')}<section class="chat-box"><div class="chat-top"><b>✳ AURIX Chat</b><span class="badge">Free-tier only · best effort</span></div><div class="chat-messages" id="chat-messages" role="log" aria-live="polite">${chatMessageMarkup()}</div><div class="chat-attachment" id="chat-attachment">${chatPdf?`<b>PDF:</b> ${safe(chatPdf.name)} · ${chatPdf.pages} pages ${chatPdf.truncated?'· first 12,000 characters only':''} <button id="chat-remove-pdf" type="button">Remove</button>`:'PDF stays in this browser. Only extracted text is sent when you ask; free-tier requests may be used by the provider to improve services. Maximum 5 MB and 20 pages.'}</div><form id="chat-form"><label class="sr-only" for="chat-input">Your message</label><textarea id="chat-input" class="ta" rows="3" maxlength="2000" minlength="2" required placeholder="Ask AURIX a question about your PDF or another topic…"></textarea><div class="chat-actions"><label class="btn sm ghost chat-attach" for="chat-file">＋ Attach PDF</label><input type="file" id="chat-file" accept="application/pdf,.pdf" hidden/><button class="btn sm" id="chat-send" type="submit">Send →</button></div></form>${state('chat-state')}<p class="hint">Text-based PDFs only; scanned-image PDFs need OCR, which is not configured. AURIX does not upload or save the original PDF.</p></section>`}
+function chat(){return wsMarkup()}
 function image(){return `${head(t('image'),'Transform a prompt into a real image. A real but rate-limited free image model. Describe exactly what must appear; results are not guaranteed to match.')}
-<div class="card"><form id="image-form"><div class="field"><label for="img-prompt">Describe your image</label><textarea id="img-prompt" class="ta" maxlength="600" minlength="4" required placeholder="A floating citadel above an ocean at sunrise, intricate cinematic lighting..." spellcheck="true"></textarea><div class="row" style="margin-top:10px"><button type="button" class="btn sm ghost" id="img-translate">Translate prompt to English (optional)</button><span class="hint">If writing in Arabic or French, review the suggested translation before generating. Uses one text-model request.</span></div></div><div class="field"><label>Optional visual direction · modifies the prompt (not a different model)</label><div class="chips" id="styles">${['As written','Realistic','Cinematic','Anime','Illustration','3D','Fantasy','Minimalist'].map((v,i)=>`<button type="button" class="chip ${i===0?'on':''}" data-style="${v}" aria-pressed="${i===0}">${v}</button>`).join('')}</div></div><div class="field"><label>Aspect ratio</label><div class="chips" id="ratios">${[['Square','1:1']].map(([n,v],i)=>`<button type="button" class="chip ${i===0?'on':''}" data-ratio="${v}" aria-pressed="${i===0}">${n} · ${v}</button>`).join('')}</div></div><div class="field"><label>Generation size</label><div class="chips" id="qualities"><button type="button" class="chip on" data-quality="fast" aria-pressed="true">Fast · 4 steps</button><button type="button" class="chip" data-quality="detail" aria-pressed="false">Detail · 8 steps</button></div></div><div class="row"><button class="btn" id="img-go" type="submit">◈ &nbsp; Generate image</button><span class="hint">Cloudflare Workers AI · square images · daily free allowance on Workers Free.</span></div></form>${state('img-state')}<div id="img-result"></div></div><div class="note info" style="margin-top:16px">Your prompt is processed by Cloudflare Workers AI using FLUX.1 Schnell. Free usage depends on the Workers Free daily allocation and may stop when exhausted. It currently creates square images only. This model may miss details; verify every image. New images are saved only on this device in your browser image storage, not in Firestore. Download copies you want to keep. Older image entries may still contain provider links.</div><h2 style="margin-top:28px">Image gallery</h2><div id="img-gallery" class="img-grid">${imageCards(items.filter(o=>o.kind==='image').slice(0,12))}</div>`}
+<div class="card"><form id="image-form"><div class="field"><label for="img-prompt">Describe your image</label><textarea id="img-prompt" class="ta" maxlength="600" minlength="4" required placeholder="A floating citadel above an ocean at sunrise, intricate cinematic lighting..." spellcheck="true"></textarea><div class="row" style="margin-top:10px"><button type="button" class="btn sm ghost" id="img-translate">Translate prompt to English (optional)</button><span class="hint">If writing in Arabic or French, review the suggested translation before generating. Uses one text-model request.</span></div></div><div class="field"><label>Optional visual direction · modifies the prompt (not a different model)</label><div class="chips" id="styles">${['As written','Realistic','Cinematic','Anime','Illustration','3D','Fantasy','Minimalist'].map((v,i)=>`<button type="button" class="chip ${i===1?'on':''}" data-style="${v}" aria-pressed="${i===1}">${v}</button>`).join('')}</div></div><div class="field"><label>Aspect ratio</label><div class="chips" id="ratios">${[['Square','1:1']].map(([n,v],i)=>`<button type="button" class="chip ${i===0?'on':''}" data-ratio="${v}" aria-pressed="${i===0}">${n} · ${v}</button>`).join('')}</div></div><div class="field"><label>Generation size</label><div class="chips" id="qualities"><button type="button" class="chip" data-quality="fast" aria-pressed="false">Fast · 4 steps</button><button type="button" class="chip on" data-quality="detail" aria-pressed="true">Detail · 8 steps (recommended)</button></div></div><div class="row"><button class="btn" id="img-go" type="submit">◈ &nbsp; Generate image</button><span class="hint">Cloudflare Workers AI · square images · daily free allowance on Workers Free.</span></div></form>${state('img-state')}<div id="img-result"></div></div><div class="note info" style="margin-top:16px">Your prompt is processed by Cloudflare Workers AI using FLUX.1 Schnell. Free usage depends on the Workers Free daily allocation and may stop when exhausted. It currently creates square images only. This model may miss details; verify every image. New images are saved only on this device in your browser image storage, not in Firestore. Download copies you want to keep. Older image entries may still contain provider links.</div><h2 style="margin-top:28px">Image gallery</h2><div id="img-gallery" class="img-grid">${imageCards(items.filter(o=>o.kind==='image').slice(0,12))}</div>`}
 function imageCards(list){return list.length?list.map(o=>`<article class="img-card"><img loading="lazy" ${imageMarkup(o)} alt="AI image: ${safe(o.prompt.slice(0,80))}"/><div class="bar"><span class="ttl" title="${safe(o.prompt)}">${safe(o.prompt)}</span><button class="icon-btn fav ${o.fav?'on':''}" data-fav="${safe(o.id)}" aria-label="Toggle favorite">♥</button><button class="icon-btn" data-download="${safe(o.id)}" aria-label="Download image">↓</button></div></article>`).join(''):`<div class="empty" style="grid-column:1/-1"><b>No images yet</b>Generate your first image above.</div>`}
 function video(){return `${head(t('video'),'Real video generation only — no simulated videos or fake progress.')}
 <div class="card" style="text-align:center;padding:50px 24px"><div style="font-size:58px;color:var(--violet2)">▷</div><h2 style="display:block;margin:15px 0">${t('unavailable')}</h2><p style="color:var(--muted);max-width:560px;margin:0 auto 18px">Text-to-video and image-to-video are disabled. We have not configured a provider with a verified sustainable quota and usage rights. No video is being generated here.</p><div class="note info" style="max-width:560px;margin:auto;text-align:start">When a genuine provider is configured and tested, supported duration, aspect ratio, progress and downloads can be added. We will not show controls that cannot work.</div></div>`}
@@ -193,7 +193,7 @@ async function getImage(prompt,style,ratio,quality,signal){
   if(!window.AurixCloud?.user)throw Error('Sign in with Google to use AURIX.');
   checkRate('image');
   // As written means do not silently rewrite a user's description.
-  const q=style==='As written'?prompt:`${prompt}. Visual style: ${style}.`;
+  const q=style==='As written'?prompt:style==='Realistic'?`${prompt}. Photorealistic real photograph, natural lighting, true-to-life materials and proportions, sharp focus, high detail. Not a cartoon, illustration or 3D render.`:`${prompt}. Visual style: ${style}.`;
   const r=await apiRequest('image',{prompt:q,ratio,quality},signal);
   if(r.status===502||r.status===503)throw Error('Image generation is temporarily unavailable: the free provider failed. No image was created or saved. Please try later.');
   if(!r.ok||r.headers.get('Retry-After'))throw Error(textError(r, r.headers.get('content-type')?.includes('json')?await r.text():''));
@@ -206,7 +206,7 @@ async function getImage(prompt,style,ratio,quality,signal){
 }
 function syntax(s){let parts=String(s).split(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|\b(?:const|let|var|function|return|if|else|class|import|export|async|await|def|for|while|new|try|catch|throw|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b|<\/?[A-Za-z][\w-]*)/g);return parts.map(p=>{let e=safe(p);if(/^(\/\/|\/\*|<!--)/.test(p))return '<span class="tk-com">'+e+'</span>';if(/^["'`]/.test(p))return '<span class="tk-str">'+e+'</span>';if(/^<\/?[A-Za-z]/.test(p))return '<span class="tk-tag">'+e+'</span>';if(/^\d/.test(p))return '<span class="tk-num">'+e+'</span>';if(/^(const|let|var|function|return|if|else|class|import|export|async|await|def|for|while|new|try|catch|throw|true|false|null|undefined)$/.test(p))return '<span class="tk-kw">'+e+'</span>';return e}).join('')}
 let currentCode='',currentWrite='',lastCodePrompt='',lastWritePrompt='';
-async function signOutToLogin(){if(!window.AurixCloud?.user)return;await window.AurixCloud.signOut();activeUserId=null;items=[];folders=['Unsorted'];chatMessages=[];chatPdf=null;cloudItems=[];location.hash='#login';render()}
+async function signOutToLogin(){if(!window.AurixCloud?.user)return;await window.AurixCloud.signOut();activeUserId=null;items=[];folders=['Unsorted'];chatMessages=[];chatPdf=null;cloudItems=[];if(typeof resetWorkspaceSession==='function')resetWorkspaceSession();location.hash='#login';render()}
 function bindRoute(){
  if(route==='login'){
   const c=authCopy[lang]||authCopy.en;
@@ -240,34 +240,7 @@ function bindRoute(){
     }
   };
  }
- if(route==='chat'){
-  const updateAttachment=()=>{const box=$('#chat-attachment');if(!box)return;box.innerHTML=chatPdf?`<b>PDF:</b> ${safe(chatPdf.name)} · ${chatPdf.pages} pages ${chatPdf.truncated?'· first 12,000 characters only':''} <button id="chat-remove-pdf" type="button">Remove</button>`:'PDF stays in this browser. Only extracted text is sent when you ask; free-tier requests may be used by the provider to improve services. Maximum 5 MB and 20 pages.';if($('#chat-remove-pdf'))$('#chat-remove-pdf').onclick=()=>{chatPdf=null;$('#chat-file').value='';updateAttachment()}};
-  $('#chat-file').onchange=async e=>{
-    const file=e.target.files?.[0],st=$('#chat-state');if(!file)return;
-    chatPdf=null;updateAttachment();showState(st,'loading','Reading the PDF locally. The original file is not uploaded.');
-    try{if(!window.AurixPdf)throw Error('PDF reader is loading. Wait a moment and select the file again.');const result=await window.AurixPdf.extract(file);chatPdf={name:file.name,pages:result.pages,text:result.text,truncated:result.truncated};updateAttachment();showState(st,'ok',`Extracted text from ${result.pages} pages locally.${result.truncated?' Only the first 12,000 characters can be sent.':''}`)}
-    catch(err){chatPdf=null;updateAttachment();showState(st,'error',err.message||'Cannot read this PDF.');$('#chat-file').value=''}
-  };
-  updateAttachment();
-  $('#chat-form').addEventListener('submit',async ev=>{
-    ev.preventDefault();if(busy)return;
-    const text=$('#chat-input').value.trim();if(text.length<2)return;
-    const button=$('#chat-send'),st=$('#chat-state'),job=beginJob(st,button,'Waiting for a real answer from the free chat model. You can cancel.',37);
-    try{
-      const history=chatMessages.slice(-8).map(m=>({role:m.role,text:m.text}));
-      const res=await apiRequest('chat',{messages:[...history,{role:'user',text}],documentText:chatPdf?.text||''},job.controller.signal);
-      const answer=(await res.text()).trim();
-      if(!res.ok)throw Error(answer.slice(0,170)||`Chat is unavailable (${res.status}).`);
-      if(!answer)throw Error('The chat model returned an empty answer.');
-      if(job.controller.signal.aborted)throw new DOMException('Request aborted','AbortError');
-      chatMessages.push({role:'user',text},{role:'assistant',text:answer.slice(0,10000)});
-      chatMessages=chatMessages.slice(-16);save('chat',chatMessages);
-      $('#chat-messages').innerHTML=chatMessageMarkup();$('#chat-messages').scrollTop=$('#chat-messages').scrollHeight;
-      $('#chat-input').value='';clearState(st);
-    }catch(e){if(!job.controller.signal.aborted||job.controller.signal.reason!=='navigation')showState(st,'error',jobError(e,job))}
-    finally{finishJob(job,button)}
-  });
- }
+ if(route==='chat'){bindWorkspace()}
  if(route==='image'){
   toggleChips('#styles','style');toggleChips('#ratios','ratio');toggleChips('#qualities','quality');
   $('#img-translate').onclick=async()=>{

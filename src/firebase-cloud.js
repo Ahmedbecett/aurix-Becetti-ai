@@ -36,6 +36,21 @@ if (configured) {
         return auth.signInWithPopup(a, provider);
       },
       async getIdToken() { if (!a.currentUser) throw Error('Sign in with Google first.'); return a.currentUser.getIdToken(); },
+      // Read-only Gmail/Drive access. reauthenticateWithPopup keeps the SAME Google
+      // account (a different account is rejected, so the saved-project owner never
+      // changes). The access token is returned to the caller only; it is not stored.
+      async connectGoogleServices(scopes) {
+        if (!a.currentUser) throw Error('Sign in with Google first.');
+        if (!Array.isArray(scopes) || !scopes.length || scopes.some(s => typeof s !== 'string' || !s.startsWith('https://www.googleapis.com/auth/'))) throw Error('Invalid Google scope.');
+        const p = new auth.GoogleAuthProvider();
+        scopes.forEach(s => p.addScope(s));
+        p.setCustomParameters({ prompt: 'consent' });
+        const result = await auth.reauthenticateWithPopup(a.currentUser, p);
+        const credential = auth.GoogleAuthProvider.credentialFromResult(result);
+        if (!credential || !credential.accessToken) throw Error('Google did not grant the requested access.');
+        if (!result.user || result.user.uid !== a.currentUser.uid) throw Error('Use the same Google account you signed in with.');
+        return credential.accessToken;
+      },
       async signOut() { return auth.signOut(a); },
       async list() { const snapshot = await fs.getDocs(path()); return snapshot.docs.map(d => ({ id: d.id, ...d.data() })); },
       async save(item) {

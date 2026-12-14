@@ -16,7 +16,7 @@ globalThis.fetch = async (url, opts = {}) => {
   if (String(url).includes('/jwk/')) return new Response(JSON.stringify({ keys: [{ ...jwk, kid: 'qa-key', alg: 'RS256' }] }), { status: 200, headers: { 'Cache-Control': 'public,max-age=300' } });
   if (opts.redirect === 'error') throw new TypeError('Cloudflare Workers does not support redirect: error');
   upstreamCalls.push({ url: String(url), opts });
-  if (String(url).includes('generativelanguage.googleapis.com')) return Response.json({ candidates: [{ content: { parts: [{ text: 'A real mocked Gemini answer' }] } }] });
+  if (String(url).includes('generativelanguage.googleapis.com')) { if (globalThis.__geminiNext) { const body = globalThis.__geminiNext; globalThis.__geminiNext = null; return Response.json(body); } return Response.json({ candidates: [{ content: { parts: [{ text: 'A real mocked Gemini answer' }] } }] }); }
   if (String(url).startsWith('https://image.')) return new Response(new Uint8Array([255,216,255,1,1,1]), { status: 200, headers: { 'Content-Type': 'image/jpeg' } });
   return new Response('test AI result', { status: 200, headers: { 'Content-Type': 'text/plain' } });
 };
@@ -54,5 +54,39 @@ try {
   r=await worker.fetch(req('/api/chat',token(),{messages:[{role:'user',text:'What is inside this PDF?'}],documentText:'A short test PDF about cats.'}),chatEnv);assert.equal(r.status,200);assert.equal(await r.text(),'A real mocked Gemini answer');assert.equal(upstreamCalls.at(-1).opts.headers['x-goog-api-key'],'qa-only-not-real');assert.equal(upstreamCalls.at(-1).opts.redirect,'manual');assert.match(upstreamCalls.at(-1).url,/models\/gemini-3\.5-flash-lite:generateContent/);
   r=await worker.fetch(req('/api/chat',token(),{messages:[{role:'assistant',text:'fake'}]}),chatEnv);assert.equal(r.status,400);
   assert.equal(upstreamCalls.length,2);
+  // Agent route: multimodal turns, server-defined read-only tools, fail-closed config.
+  const agentEnv={...env,GEMINI_API_KEY:'qa-only-not-real',GEMINI_FREE_TIER_CONFIRMED:'yes',GOOGLE_DATA_AI_ALLOWED:'paid-no-training'};
+  const freeEnv={...agentEnv,GOOGLE_DATA_AI_ALLOWED:undefined};
+  r=await worker.fetch(new Request('https://api.example.test/api/capabilities'),freeEnv);assert.deepEqual(await r.json(),{googleAgent:false});
+  r=await worker.fetch(new Request('https://api.example.test/api/capabilities'),agentEnv);assert.deepEqual(await r.json(),{googleAgent:true});
+  globalThis.__geminiNext=null;const beforeFree=upstreamCalls.length;
+  r=await worker.fetch(req('/api/agent',token(),{messages:[{role:'user',parts:[{text:'mail?'}]}],tools:['search_gmail']}),freeEnv);assert.equal(r.status,403);assert.equal(upstreamCalls.length,beforeFree);
+  r=await worker.fetch(req('/api/agent',token(),{messages:[{role:'user',parts:[{text:'hi'}]}]}),freeEnv);assert.equal(r.status,200);
+  const agentReq=(data)=>req('/api/agent',token(),data);
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{text:'hi there'}]}]}),{...env,GEMINI_API_KEY:'qa-only-not-real'});assert.equal(r.status,503);
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{text:'hi there'}]}]}),agentEnv);assert.equal(r.status,200);
+  assert.deepEqual(JSON.parse(await r.text()),{parts:[{text:'A real mocked Gemini answer'}]});
+  const lastGemini=upstreamCalls.at(-1); assert.equal(lastGemini.opts.redirect,'manual'); assert.ok(!('tools' in JSON.parse(lastGemini.opts.body)));
+  globalThis.__geminiNext={candidates:[{content:{parts:[{functionCall:{name:'search_gmail',args:{query:'from:bank newer_than:7d',extra:'x'}},thoughtSignature:'sig-123'},{functionCall:{name:'delete_everything',args:{}}}]}}]};
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{text:'any bank mail?'}]}],tools:['search_gmail','search_drive']}),agentEnv);assert.equal(r.status,200);
+  const toolTurn=JSON.parse(await r.text());assert.deepEqual(toolTurn.parts,[{functionCall:{name:'search_gmail',args:{query:'from:bank newer_than:7d'}},thoughtSignature:'sig-123'}]);
+  const sent=JSON.parse(upstreamCalls.at(-1).opts.body);assert.deepEqual(sent.tools[0].functionDeclarations.map(d=>d.name),['search_gmail','search_drive']);
+  globalThis.__geminiNext={candidates:[{content:{parts:[{functionCall:{name:'search_gmail',args:{query:'x'}}}]}}]};
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{text:'mail?'}]}]}),agentEnv);assert.equal(r.status,200);
+  assert.equal(JSON.parse(upstreamCalls.at(-1).opts.body).tools,undefined);assert.match((await r.text()),/not connected/);
+  const jpgB64=Buffer.from([255,216,255,1,2,3]).toString('base64');
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:jpgB64}},{text:'what is this?'}]}]}),agentEnv);assert.equal(r.status,200);
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{inlineData:{mimeType:'video/mp4',data:jpgB64}},{text:'x'}]}]}),agentEnv);assert.equal(r.status,400);
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:'not base64!'}}]}]}),agentEnv);assert.equal(r.status,400);
+  r=await worker.fetch(agentReq({messages:[{role:'model',parts:[{text:'earlier'}]}]}),agentEnv);assert.equal(r.status,400);
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{text:'a'}]},{role:'user',parts:[{functionCall:{name:'search_gmail',args:{query:'x'}}}]}]}),agentEnv);assert.equal(r.status,400);
+  const nine=Array.from({length:9},()=>({inlineData:{mimeType:'image/png',data:jpgB64}}));
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[...nine,{text:'too many'}]}]}),agentEnv);assert.equal(r.status,400);
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{functionResponse:{name:'search_drive',response:{result:'[]'}}}]}]}),agentEnv);assert.equal(r.status,400);
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{text:'ok'}]},{role:'model',parts:[{functionCall:{name:'search_drive',args:{query:'q'}}}]},{role:'user',parts:[{functionResponse:{name:'search_drive',response:{result:'[{"name":"a"}]'}}}]}]}),agentEnv);assert.equal(r.status,200);
+  globalThis.__geminiNext={candidates:[{content:{parts:[{text:''}]}}]};
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{text:'empty?'}]}]}),agentEnv);assert.equal(r.status,502);
+  r=await worker.fetch(agentReq({messages:[{role:'user',parts:[{text:'ok'}]}]}),{...agentEnv,USER_RATE_LIMITER:{async limit(){return {success:false}}}});assert.equal(r.status,429);
+  r=await worker.fetch(req('/api/agent',token(),{prompt:'legacy'}),agentEnv);assert.equal(r.status,400);
   console.log('PASS: Firebase signature/claims, Google-only, CORS, Workers AI image/text, Gemini chat fail-closed and mocked real response, limits');
 } finally { globalThis.fetch = originalFetch; }
