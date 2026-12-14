@@ -21,3 +21,6 @@ store/identity.json
 
 __pycache__/
 *.py[cod]
+
+# MG Ads Win32 SDK (proprietary; not redistributed in git)
+third_party/mg-cpp-sdk/
